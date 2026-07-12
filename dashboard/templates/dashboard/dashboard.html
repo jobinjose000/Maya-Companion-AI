@@ -34,16 +34,38 @@ Dashboard
                 <div class="card-body">
 
                     <h5>Dashboard</h5>
-
                     <hr>
 
-                    <button class="btn btn-success w-100 mb-2">
-                        ➕ New Chat
-                    </button>
+                    <a href="{% url 'new_chat' %}"
+                        class="btn btn-success w-100 mb-3">
 
-                    <button class="btn btn-outline-secondary w-100">
+                        ➕ New Chat
+
+                    </a>
+
+                    <h6 class="text-muted mb-3">
                         📜 Chat History
-                    </button>
+                    </h6>
+
+                    {% for conv in conversations %}
+
+                    <div class="mb-2">
+
+                        <div class="border rounded p-2">
+
+                            {{ conv.title }}
+
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <p class="text-muted">
+                        No conversations yet.
+                    </p>
+
+                    {% endfor %}
 
                 </div>
 
