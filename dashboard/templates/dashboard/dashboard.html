@@ -6,18 +6,170 @@ Dashboard
 
 {% block content %}
 
-<div class="container mt-5">
+<div class="container-fluid mt-4">
 
-    <div class="p-5 bg-light rounded shadow">
+    <div class="row">
 
-        <h1>🤖 Welcome to Maya Dashboard</h1>
+        <!-- Left Sidebar -->
+        <div class="col-md-3">
 
-        <p class="lead">
-            This will become your personal AI workspace.
-        </p>
+            <!-- Welcome Card -->
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-body">
+
+                    <h4>👋 Welcome</h4>
+
+                    <p class="text-muted">
+                        Welcome back, {{ request.user.username }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Dashboard Card -->
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h5>Dashboard</h5>
+
+                    <hr>
+
+                    <button class="btn btn-success w-100 mb-2">
+                        ➕ New Chat
+                    </button>
+
+                    <button class="btn btn-outline-secondary w-100">
+                        📜 Chat History
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Chat Area -->
+        <div class="col-md-9">
+
+            <div class="card shadow-sm">
+
+                <!-- Chat Header -->
+                <div class="card-header">
+
+                    <h5 class="mb-0">💬 Maya Chat</h5>
+
+                </div>
+
+                <!-- Chat Messages -->
+                <div id="chat-body" class="card-body" style="height:500px; overflow-y:auto;">
+
+                    {% for msg in messages %}
+
+                        {% if msg.sender == "user" %}
+
+                            <div class="d-flex justify-content-end mb-2">
+
+                                <div class="bg-primary text-white rounded p-3 shadow-sm"
+                                     style="max-width:60%;">
+
+                                    <strong>👤 You</strong>
+
+                                    <p class="mb-1 mt-2">
+                                        {{ msg.message }}
+                                    </p>
+
+                                    <small class="text-light">
+                                        {{ msg.created_at|date:"h:i A" }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="d-flex justify-content-start mb-2">
+
+                                <div class="rounded p-3 shadow-sm border"
+                                     style="max-width:60%; background:#f8f9ff; border-left:4px solid #7b61ff;">
+
+                                    <strong>🤖 Maya</strong>
+
+                                    <p class="mb-1 mt-2">
+                                        {{ msg.message }}
+                                    </p>
+
+                                    <small class="text-muted">
+                                        {{ msg.created_at|date:"h:i A" }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                        <div class="text-center text-muted mt-5">
+
+                            <h4>👋 Hi {{ request.user.username }}!</h4>
+
+                            <p>I'm Maya.</p>
+
+                            <p>Let's start our first conversation.</p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- Chat Input -->
+                <div class="card-footer">
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <div class="input-group">
+
+                            {{ form.message }}
+
+                            <button type="submit" class="btn btn-success">
+                                ➤
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
 </div>
+
+<!-- Auto Scroll -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatBody = document.getElementById("chat-body");
+
+    if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+});
+
+</script>
 
 {% endblock %}

@@ -42,7 +42,7 @@ def login_view(request):
 
             login(request, user)
 
-            return redirect("home")
+            return redirect("dashboard")
 
     else:
 
