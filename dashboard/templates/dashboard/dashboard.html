@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load markdown_extras %}
+
 
 {% block title %}
 Dashboard
@@ -122,7 +124,7 @@ Dashboard
                                     <strong>👤 You</strong>
 
                                     <p class="mb-1 mt-2">
-                                        {{ msg.message }}
+                                        {{ msg.message|markdownify }}
                                     </p>
 
                                     <small class="text-light">
@@ -143,7 +145,7 @@ Dashboard
                                     <strong>🤖 Maya</strong>
 
                                     <p class="mb-1 mt-2">
-                                        {{ msg.message }}
+                                        {{ msg.message|markdownify }}
                                     </p>
 
                                     <small class="text-muted">

@@ -50,7 +50,11 @@ def dashboard(request, conversation_id=None):
                 message=user_message
             )
 
-            maya_reply = ask_gemini(user_message)
+            conversation_messages = ChatMessage.objects.filter(
+                 conversation=conversation
+                 ).order_by("created_at")
+
+            maya_reply = ask_gemini(conversation_messages)
 
             # Save Maya message
             ChatMessage.objects.create(
