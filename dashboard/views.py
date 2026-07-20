@@ -6,18 +6,28 @@ from chat.forms import ChatForm
 
 
 @login_required
-def dashboard(request):
+def dashboard(request, conversation_id=None):
 
-    # Get the latest conversation or create one
-    conversation = Conversation.objects.filter(
-        user=request.user
-    ).order_by("-created_at").first()
+    # Load the selected conversation
+    if conversation_id:
 
-    if conversation is None:
-        conversation = Conversation.objects.create(
-            user=request.user,
-            title="New Chat"
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
         )
+
+    else:
+
+        conversation = Conversation.objects.filter(
+            user=request.user
+        ).order_by("-created_at").first()
+
+        if conversation is None:
+
+            conversation = Conversation.objects.create(
+                user=request.user,
+                title="New Chat"
+            )
 
     if request.method == "POST":
 
@@ -26,6 +36,12 @@ def dashboard(request):
         if form.is_valid():
 
             user_message = form.cleaned_data["message"]
+            # Rename conversation using the first message
+            if conversation.title == "New Chat":
+
+                conversation.title = user_message[:40]
+
+                conversation.save()
 
             # Save user message
             ChatMessage.objects.create(
@@ -78,5 +94,17 @@ def new_chat(request):
         user=request.user,
         title="New Chat"
     )
+
+    return redirect("dashboard")
+
+@login_required
+def delete_chat(request, conversation_id):
+
+    conversation = Conversation.objects.get(
+        id=conversation_id,
+        user=request.user
+    )
+
+    conversation.delete()
 
     return redirect("dashboard")

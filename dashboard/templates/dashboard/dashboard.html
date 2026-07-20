@@ -49,21 +49,43 @@ Dashboard
 
                     {% for conv in conversations %}
 
-                    <div class="mb-2">
+                    <a href="{% url 'conversation' conv.id %}"
+                    class="text-decoration-none">
 
-                        <div class="border rounded p-2">
+                        <div class="p-2 mb-2 rounded border
 
-                            {{ conv.title }}
+                            {% if conv.id == conversation.id %}
+                                bg-success text-white
+                            {% else %}
+                                bg-light text-dark
+                            {% endif %}
+                        ">
+
+                            <div class="p-2 mb-2 rounded border
+                                {% if conv.id == conversation.id %}
+                                    bg-success text-white
+                                {% else %}
+                                    bg-light text-dark
+                                {% endif %}
+                                ">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <span>{{ conv.title }}</span>
+
+                                    <a href="{% url 'delete_chat' conv.id %}"
+                                    class="btn btn-sm btn-danger" onclick="return confirm('Delete this conversation?')">
+                                        🗑
+                                    </a>
+
+                                </div>
+
+                            </div>
+                            
 
                         </div>
 
-                    </div>
-
-                    {% empty %}
-
-                    <p class="text-muted">
-                        No conversations yet.
-                    </p>
+                    </a>
 
                     {% endfor %}
 
