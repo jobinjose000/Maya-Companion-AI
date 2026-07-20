@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 
 from chat.models import Conversation, ChatMessage
 from chat.forms import ChatForm
-
+from chat.gemini import ask_gemini
 
 @login_required
 def dashboard(request, conversation_id=None):
@@ -50,13 +50,7 @@ def dashboard(request, conversation_id=None):
                 message=user_message
             )
 
-            # Temporary Maya reply
-            maya_reply = (
-                f"Hello {request.user.username}! 👋\n\n"
-                "I'm Maya, your AI companion.\n"
-                "My AI brain isn't connected yet,\n"
-                "but it will be very soon! 😊"
-            )
+            maya_reply = ask_gemini(user_message)
 
             # Save Maya message
             ChatMessage.objects.create(
