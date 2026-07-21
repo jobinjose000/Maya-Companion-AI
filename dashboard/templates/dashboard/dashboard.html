@@ -51,39 +51,26 @@ Dashboard
 
                     {% for conv in conversations %}
 
-                    <a href="{% url 'conversation' conv.id %}"
-                    class="text-decoration-none">
+                    <a href="{% url 'conversation' conv.id %}" class="text-decoration-none">
 
                         <div class="p-2 mb-2 rounded border
-
                             {% if conv.id == conversation.id %}
                                 bg-success text-white
                             {% else %}
                                 bg-light text-dark
-                            {% endif %}
-                        ">
+                            {% endif %}">
 
-                            <div class="p-2 mb-2 rounded border
-                                {% if conv.id == conversation.id %}
-                                    bg-success text-white
-                                {% else %}
-                                    bg-light text-dark
-                                {% endif %}
-                                ">
+                            <div class="d-flex justify-content-between align-items-center">
 
-                                <div class="d-flex justify-content-between align-items-center">
+                                <span>{{ conv.title }}</span>
 
-                                    <span>{{ conv.title }}</span>
-
-                                    <a href="{% url 'delete_chat' conv.id %}"
-                                    class="btn btn-sm btn-danger" onclick="return confirm('Delete this conversation?')">
-                                        🗑
-                                    </a>
-
-                                </div>
+                                <a href="{% url 'delete_chat' conv.id %}"
+                                class="btn btn-sm btn-danger"
+                                onclick="return confirm('Delete this conversation?')">
+                                    🗑
+                                </a>
 
                             </div>
-                            
 
                         </div>
 
@@ -124,7 +111,7 @@ Dashboard
                                     <strong>👤 You</strong>
 
                                     <p class="mb-1 mt-2">
-                                        {{ msg.message|markdownify }}
+                                        {{ msg.message }}
                                     </p>
 
                                     <small class="text-light">
@@ -172,20 +159,47 @@ Dashboard
 
                     {% endfor %}
 
+                    <!-- Typing Indicator -->
+                    <div id="typing-indicator" class="d-none">
+
+                        <div class="d-flex justify-content-start mb-2">
+
+                            <div class="rounded p-3 shadow-sm border"
+                                style="max-width:60%; background:#f8f9ff; border-left:4px solid #7b61ff;">
+
+                                <strong>🤖 Maya</strong>
+
+                                <p class="mb-0 mt-2">
+                                    Maya is typing...
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
                 <!-- Chat Input -->
                 <div class="card-footer">
 
-                    <form method="POST">
+                    <form id="chat-form" method="POST">
 
                         {% csrf_token %}
 
                         <div class="input-group">
 
-                            {{ form.message }}
+                            <textarea
+                            name="message"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Type your message..."></textarea>
 
-                            <button type="submit" class="btn btn-success">
+                            <button
+                                id="send-btn"
+                                type="submit"
+                                class="btn btn-success">
                                 ➤
                             </button>
 
@@ -203,7 +217,7 @@ Dashboard
 
 </div>
 
-<!-- Auto Scroll -->
+
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -212,6 +226,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (chatBody) {
         chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    const form = document.getElementById("chat-form");
+
+    if (form) {
+
+        form.addEventListener("submit", function () {
+
+            document.getElementById("typing-indicator")
+                .classList.remove("d-none");
+
+            document.getElementById("send-btn").disabled = true;
+
+            document.getElementById("message-input").disabled = true;
+
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+        });
+
     }
 
 });

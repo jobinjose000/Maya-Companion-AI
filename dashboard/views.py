@@ -30,10 +30,15 @@ def dashboard(request, conversation_id=None):
             )
 
     if request.method == "POST":
+        print("POST DATA:", request.POST)
+        print("=" * 50)
+        print("POST REQUEST")
+        print("Conversation ID:", conversation.id)
 
         form = ChatForm(request.POST)
 
         if form.is_valid():
+            print("FORM IS VALID")
 
             user_message = form.cleaned_data["message"]
             # Rename conversation using the first message
@@ -49,6 +54,13 @@ def dashboard(request, conversation_id=None):
                 sender="user",
                 message=user_message
             )
+            print("Saved user message")
+
+            print(
+                ChatMessage.objects.filter(
+                    conversation=conversation
+                ).count()
+            )
 
             conversation_messages = ChatMessage.objects.filter(
                  conversation=conversation
@@ -57,13 +69,24 @@ def dashboard(request, conversation_id=None):
             maya_reply = ask_gemini(conversation_messages)
 
             # Save Maya message
+            print("Saved user message")
             ChatMessage.objects.create(
                 conversation=conversation,
                 sender="ai",
                 message=maya_reply
             )
+            print("Saved AI message")
 
-            return redirect("dashboard")
+            print(
+                ChatMessage.objects.filter(
+                    conversation=conversation
+                ).count()
+            )
+
+            return redirect("conversation", conversation.id)
+        else:
+            print("FORM IS NOT VALID")
+            print(form.errors)
 
     else:
 
@@ -81,19 +104,20 @@ def dashboard(request, conversation_id=None):
         "messages": messages,
         "conversation": conversation,
         "conversations": conversations,
-    }
-
-    return render(request, "dashboard/dashboard.html", context)
+        }
+    print("Conversation:", conversation.id)
+    print("Messages:", messages.count())
+    return render(request, "dashboard/dashboard.html",context)
 
 @login_required
 def new_chat(request):
 
-    Conversation.objects.create(
+    conversation = Conversation.objects.create(
         user=request.user,
         title="New Chat"
     )
 
-    return redirect("dashboard")
+    return redirect("conversation", conversation.id)
 
 @login_required
 def delete_chat(request, conversation_id):
