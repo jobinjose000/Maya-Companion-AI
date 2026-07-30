@@ -191,6 +191,7 @@ Dashboard
                         <div class="input-group">
 
                             <textarea
+                            id = "mesage-input"
                             name="message"
                             class="form-control"
                             rows="3"
@@ -219,36 +220,20 @@ Dashboard
 
 
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
     const chatBody = document.getElementById("chat-body");
 
     if (chatBody) {
-        chatBody.scrollTop = chatBody.scrollHeight;
-    }
-
-    const form = document.getElementById("chat-form");
-
-    if (form) {
-
-        form.addEventListener("submit", function () {
-
-            document.getElementById("typing-indicator")
-                .classList.remove("d-none");
-
-            document.getElementById("send-btn").disabled = true;
-
-            document.getElementById("message-input").disabled = true;
-
-            chatBody.scrollTop = chatBody.scrollHeight;
-
-        });
-
+        setTimeout(() => {
+            chatBody.scrollTo({
+                top: chatBody.scrollHeight,
+                behavior: "smooth"
+            });
+        }, 50);
     }
 
 });
-
 </script>
 
 {% endblock %}
