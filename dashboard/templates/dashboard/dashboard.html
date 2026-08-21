@@ -184,7 +184,8 @@ Dashboard
                 <!-- Chat Input -->
                 <div class="card-footer">
 
-                    <form id="chat-form" method="POST">
+                    <form id="chat-form" method="POST" 
+                    data-conversation="{{ conversation.id }}">
 
                         {% csrf_token %}
 
@@ -220,20 +221,64 @@ Dashboard
 
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
 
+document.addEventListener("DOMContentLoaded", () => {
+
+    const form = document.getElementById("chat-form");
     const chatBody = document.getElementById("chat-body");
+    const messageInput = document.getElementById("message-input");
+    const typing = document.getElementById("typing-indicator");
+    const sendBtn = document.getElementById("send-btn");
 
-    if (chatBody) {
-        setTimeout(() => {
-            chatBody.scrollTo({
-                top: chatBody.scrollHeight,
-                behavior: "smooth"
-            });
-        }, 50);
-    }
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    form.addEventListener("submit", async function(e){
+
+        e.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if(message === "")
+            return;
+
+        sendBtn.disabled = true;
+
+        messageInput.disabled = true;
+
+        typing.classList.remove("d-none");
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+        const formData = new FormData();
+
+        formData.append(
+            "csrfmiddlewaretoken",
+            document.querySelector("[name=csrfmiddlewaretoken]").value
+        );
+
+        formData.append("message", message);
+
+        formData.append(
+            "conversation_id",
+            form.dataset.conversation
+        );
+
+        const response = await fetch("/dashboard/send/",{
+
+            method:"POST",
+
+            body:formData
+
+        });
+
+        const data = await response.json();
+
+        console.log(data);
+
+    });
 
 });
+
 </script>
 
 {% endblock %}

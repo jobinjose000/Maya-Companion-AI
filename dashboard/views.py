@@ -130,3 +130,69 @@ def delete_chat(request, conversation_id):
     conversation.delete()
 
     return redirect("dashboard")
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+
+
+@require_POST
+@login_required
+def send_message(request):
+
+    message = request.POST.get("message", "").strip()
+    conversation_id = request.POST.get("conversation_id")
+
+    if not message:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Message is empty."
+            },
+            status=400
+        )
+
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
+        )
+    except Conversation.DoesNotExist:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Conversation not found."
+            },
+            status=404
+        )
+
+    # Rename first chat
+    if conversation.title == "New Chat":
+        conversation.title = message[:40]
+        conversation.save()
+
+    # Save user message
+    ChatMessage.objects.create(
+        conversation=conversation,
+        sender="user",
+        message=message
+    )
+
+    conversation_messages = ChatMessage.objects.filter(
+        conversation=conversation
+    ).order_by("created_at")
+
+    maya_reply = ask_gemini(conversation_messages)
+
+    ChatMessage.objects.create(
+        conversation=conversation,
+        sender="ai",
+        message=maya_reply
+    )
+
+    return JsonResponse({
+        "success": True,
+        "user_message": message,
+        "ai_message": maya_reply,
+        "conversation_id": conversation.id,
+        "title": conversation.title,
+    })
